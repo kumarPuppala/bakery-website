@@ -46,10 +46,10 @@ Prerequisites: Node 22 LTS, npm, and MongoDB running on `127.0.0.1:27017`.
 ```bash
 # 1. Backend
 cd bakery_backend
-cp .env.example .env          # set JWT_SECRET
+cp .env.example .env          # set JWT_SECRET and ADMIN_PASSWORD
 npm ci
 npm run seed                  # sample menu
-npm run seed:admin            # admin@bakery.local / Admin@12345
+npm run seed:admin            # uses ADMIN_EMAIL / ADMIN_PASSWORD from .env
 npm run dev                   # http://localhost:3000
 
 # 2. Frontend (new terminal)
@@ -78,7 +78,8 @@ API and the built Angular app, with MongoDB Atlas for data. Step-by-step
 instructions for Render, Railway, Atlas, and Docker Compose are in
 [`DEPLOYMENT.md`](DEPLOYMENT.md).
 
-## Admin demo
+## Admin access
 
-Local seed credentials: `admin@bakery.local` / `Admin@12345`.
-Change these before deploying to a public URL.
+The admin account is created by `npm run seed:admin` using `ADMIN_EMAIL` and
+`ADMIN_PASSWORD` from your `.env`. The script rejects missing, weak, or
+placeholder passwords, and never prints the password.

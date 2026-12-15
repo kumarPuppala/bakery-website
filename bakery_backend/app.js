@@ -22,9 +22,31 @@ export const ANGULAR_DIST_PATH = path.join(
 export function createApp() {
   const app = express();
 
-  // Security headers. CSP is disabled because the Angular build and remote
-  // menu images rely on inline styles / cross-origin assets.
-  app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: false }));
+  // Security headers. CSP allows the Google Fonts stylesheet, remote menu
+  // images, and Angular's runtime style injection while blocking third-party
+  // scripts and framing.
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        useDefaults: false,
+        directives: {
+          'default-src': ["'self'"],
+          'base-uri': ["'self'"],
+          'font-src': ["'self'", 'https://fonts.gstatic.com', 'data:'],
+          'form-action': ["'self'"],
+          'frame-ancestors': ["'none'"],
+          'img-src': ["'self'", 'data:', 'https:'],
+          'object-src': ["'none'"],
+          'script-src': ["'self'"],
+          'script-src-attr': ["'none'"],
+          'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+          'style-src-attr': ["'unsafe-inline'"],
+          'connect-src': ["'self'"],
+        },
+      },
+      crossOriginResourcePolicy: false,
+    })
+  );
 
   const allowedOrigins = (
     process.env.CORS_ORIGINS || 'http://localhost:4200,http://localhost:3000'

@@ -45,12 +45,9 @@ This project now consists of:
 2. Find your cluster and click **Connect**
 3. Select **Drivers**
 4. Choose **Node.js** as the driver
-5. Copy the connection string (looks like):
-   ```
-   mongodb+srv://bakery_user:PASSWORD@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority
-   ```
-
-**Replace `PASSWORD` with your actual password (URL-encoded if special characters)**
+5. Copy the connection string from the Atlas **Connect → Drivers** dialog.
+   It includes your cluster host and database user — keep it private and paste
+   it into `MONGODB_URI` (never commit it).
 
 ---
 
@@ -58,7 +55,7 @@ This project now consists of:
 
 ### 3.1 Navigate to Backend
 ```bash
-cd /Users/KumarPuppala/workplace/bakery_backend
+cd bakery_backend
 ```
 
 ### 3.2 Create `.env` File
@@ -69,7 +66,7 @@ cp .env.example .env
 ### 3.3 Update `.env` with Your MongoDB URI
 Edit `.env` and replace:
 ```
-MONGODB_URI=mongodb+srv://bakery_user:your_password@cluster0.xxxxx.mongodb.net/bakery?retryWrites=true&w=majority
+MONGODB_URI=<paste-your-Atlas-connection-string>
 PORT=3000
 ```
 
@@ -106,7 +103,7 @@ If there's an error, check:
 ### 3.6 Seed Initial Data
 In a new terminal, run:
 ```bash
-cd /Users/KumarPuppala/workplace/bakery_backend
+cd bakery_backend
 node seed.js
 ```
 
@@ -123,7 +120,7 @@ Open [http://localhost:3000/api/menu](http://localhost:3000/api/menu) to verify 
 
 ### 4.1 Navigate to Frontend
 ```bash
-cd /Users/KumarPuppala/workplace/bakery_website-angular-main
+cd bakery_website-angular-main
 ```
 
 ### 4.2 Start Development Server

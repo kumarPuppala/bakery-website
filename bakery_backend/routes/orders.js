@@ -151,7 +151,7 @@ router.patch(
     const order = await Order.findByIdAndUpdate(
       parseObjectId(req.params.id),
       { status },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
 
     if (!order) {

@@ -155,13 +155,11 @@ To manually test in the browser:
 
 ---
 
-## 🔐 MongoDB URI Used
+## 🔐 Database
 
-```
-mongodb+srv://kumar9908882339_db_user:***@cluster0.cwtxyrv.mongodb.net/bakery
-```
-
-**Note**: Password is masked for security in this report.
+Tests ran against a local MongoDB database. Connection strings and credentials
+are intentionally not stored in this repository — configure them in
+`bakery_backend/.env`.
 
 ---
 
@@ -169,19 +167,19 @@ mongodb+srv://kumar9908882339_db_user:***@cluster0.cwtxyrv.mongodb.net/bakery
 
 ### Start Backend (Terminal 1)
 ```bash
-cd /Users/KumarPuppala/workplace/bakery_backend
+cd bakery_backend
 node server.js
 ```
 
 ### Seed Database (Terminal 2)
 ```bash
-cd /Users/KumarPuppala/workplace/bakery_backend
+cd bakery_backend
 node seed.js
 ```
 
 ### Start Frontend (Terminal 3)
 ```bash
-cd /Users/KumarPuppala/workplace/bakery_website-angular-main
+cd bakery_website-angular-main
 npm start
 ```
 

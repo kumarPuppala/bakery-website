@@ -15,7 +15,7 @@
 
 ```bash
 # Navigate to backend
-cd /Users/KumarPuppala/workplace/bakery_backend
+cd bakery_backend
 
 # Create .env file
 cp .env.example .env
@@ -23,7 +23,7 @@ cp .env.example .env
 
 **Edit `.env` and paste your MongoDB URI:**
 ```
-MONGODB_URI=mongodb+srv://username:password@cluster0.xxxxx.mongodb.net/bakery?retryWrites=true&w=majority
+MONGODB_URI=<paste-your-MongoDB-connection-string>
 PORT=3000
 ```
 
@@ -44,7 +44,7 @@ node seed.js       # Terminal 2
 
 ```bash
 # Terminal 3
-cd /Users/KumarPuppala/workplace/bakery_website-angular-main
+cd bakery_website-angular-main
 npm start
 ```
 

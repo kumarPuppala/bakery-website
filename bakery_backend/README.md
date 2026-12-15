@@ -15,10 +15,9 @@ mongodb://127.0.0.1:27017/bakery
 
 Atlas (free tier available):
 1. Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) and create a cluster.
-2. Click **Connect** → **Drivers** → **Node.js** and copy the connection string:
-   ```
-   mongodb+srv://username:password@cluster-name.mongodb.net/bakery?retryWrites=true&w=majority
-   ```
+2. Click **Connect** → **Drivers** → **Node.js** and copy the connection string.
+   It includes your cluster host and database user — keep it private and never
+   commit it.
 
 ### 2. Environment Setup
 
@@ -35,7 +34,7 @@ Atlas (free tier available):
    CORS_ORIGINS=http://localhost:4200,http://localhost:3000
    ADMIN_NAME=Bakery Admin
    ADMIN_EMAIL=admin@bakery.local
-   ADMIN_PASSWORD=Admin@12345
+   ADMIN_PASSWORD=replace-with-a-strong-password
    ```
 
 ### 3. Install Dependencies
@@ -52,13 +51,14 @@ Populate the menu with sample items:
 npm run seed
 ```
 
-Create or update the admin account:
+Create or update the admin account (set `ADMIN_PASSWORD` in `.env` first —
+`seed:admin` refuses missing, weak, or placeholder passwords):
 
 ```bash
 npm run seed:admin
 ```
 
-Default admin credentials: `admin@bakery.local` / `Admin@12345`. Change them before deploying.
+Sign in with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` you configured.
 
 ### 5. Start the Server
 

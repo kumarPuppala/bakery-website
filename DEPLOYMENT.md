@@ -14,13 +14,13 @@ Browser ──► Express (Node 22) ──► MongoDB Atlas
 
 | Variable | Required | Example | Notes |
 |---|---|---|---|
-| `MONGODB_URI` | yes | `mongodb+srv://user:pass@cluster.mongodb.net/bakery` | Atlas connection string |
+| `MONGODB_URI` | yes | `<your-atlas-connection-string>` | Atlas connection string |
 | `JWT_SECRET` | yes | output of `openssl rand -hex 32` | Rotating it logs everyone out |
 | `CORS_ORIGINS` | no | `https://bakery.example.com` | Comma-separated allow-list; not needed for same-origin |
 | `PORT` | no | `3000` | Most platforms inject this |
 | `ADMIN_NAME` | no | `Bakery Admin` | Used by `npm run seed:admin` |
 | `ADMIN_EMAIL` | no | `admin@bakery.example.com` | Used by `npm run seed:admin` |
-| `ADMIN_PASSWORD` | no | strong password | Change from the demo value before deploying |
+| `ADMIN_PASSWORD` | for `seed:admin` | strong random password | Rejected if missing, weak, or a known placeholder |
 | `NODE_ENV` | no | `production` | Set by the Docker image |
 
 ## MongoDB Atlas
@@ -94,8 +94,9 @@ Use this only if you want the frontend on a CDN:
 ## Docker Compose (local production simulation)
 
 ```bash
-cd /Users/KumarPuppala/workplace
+cd /path/to/bakery-website
 echo "JWT_SECRET=$(openssl rand -hex 32)" > .env
+echo "ADMIN_PASSWORD=$(openssl rand -base64 18)" >> .env
 docker compose up --build -d
 docker compose exec app npm run seed
 docker compose exec app npm run seed:admin
@@ -123,7 +124,7 @@ database whose name does not contain `bakery_test`.
 ## Production checklist
 
 - [ ] `JWT_SECRET` is long, random, and not committed.
-- [ ] Admin password changed from `Admin@12345`; admin account seeded.
+- [ ] Admin password is strong and not a demo/placeholder value; admin account seeded.
 - [ ] `MONGODB_URI` points at Atlas (or a managed MongoDB), not localhost.
 - [ ] `CORS_ORIGINS` lists only real frontend origins (omit for same-origin).
 - [ ] No `.env` files are committed; `.gitignore` covers them.

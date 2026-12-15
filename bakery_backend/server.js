@@ -6,9 +6,21 @@ dotenv.config();
 const { createApp, ANGULAR_DIST_PATH } = await import('./app.js');
 
 const PORT = process.env.PORT || 3000;
+const JWT_SECRET = process.env.JWT_SECRET || '';
+const weakJwtSecret =
+  JWT_SECRET.length < 32 || /^(replace|change|your[-_]?|example|secret)/i.test(JWT_SECRET);
 
-if (!process.env.JWT_SECRET) {
-  console.warn('⚠️  JWT_SECRET is not set. Authentication endpoints will fail until it is configured.');
+if (weakJwtSecret) {
+  if (process.env.NODE_ENV === 'production') {
+    console.error(
+      '❌ JWT_SECRET must be a random value of at least 32 characters in production.'
+    );
+    console.error('   Generate one with: openssl rand -hex 32');
+    process.exit(1);
+  }
+  console.warn(
+    '⚠️  JWT_SECRET is missing or weak. Generate a long random value before deploying.'
+  );
 }
 
 async function start() {
