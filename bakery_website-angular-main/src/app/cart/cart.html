@@ -1,0 +1,177 @@
+<div class="cart-container">
+  <h1>🛒 Your Shopping Cart</h1>
+
+  @if (cartItems.length === 0) {
+    <div class="empty-cart">
+      <h2>Your cart is empty</h2>
+      <p>Add some delicious bakery items to get started!</p>
+      <button class="continue-shopping-btn" (click)="continueShopping()">Continue Shopping</button>
+    </div>
+  } @else {
+    <div class="cart-content">
+      <div class="cart-items">
+        @for (item of cartItems; track item.id) {
+          <div class="cart-item">
+            <img [src]="item.image" [alt]="item.name" class="item-image">
+            <div class="item-details">
+              <h3>{{ item.name }}</h3>
+              <p>{{ item.description }}</p>
+              <p class="price">${{ item.price.toFixed(2) }}</p>
+            </div>
+            <div class="quantity-controls">
+              <button (click)="updateQuantity(item, item.quantity - 1)" class="quantity-btn" aria-label="Decrease quantity">-</button>
+              <span class="quantity">{{ item.quantity }}</span>
+              <button (click)="updateQuantity(item, item.quantity + 1)" class="quantity-btn" aria-label="Increase quantity">+</button>
+            </div>
+            <div class="item-total">
+              <p>${{ (item.price * item.quantity).toFixed(2) }}</p>
+              <button (click)="removeItem(item)" class="remove-btn">Remove</button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <form class="checkout-panel" [formGroup]="form" (ngSubmit)="checkout()">
+        <header class="checkout-header">
+          <h2>How would you like your order?</h2>
+          <p>
+            Choose pickup, delivery, or dine-in. You pay when you receive your order —
+            no online payment needed.
+          </p>
+        </header>
+
+        <div class="fulfillment-options" role="radiogroup" aria-label="Fulfilment method">
+          @for (option of fulfillmentOptions; track option.value) {
+            <label
+              class="fulfillment-option"
+              [class.selected]="form.controls.fulfillment.value === option.value"
+            >
+              <input type="radio" formControlName="fulfillment" [value]="option.value" />
+              <span class="option-icon" aria-hidden="true">{{ option.icon }}</span>
+              <span class="option-copy">
+                <strong>{{ option.label }}</strong>
+                <span>{{ option.hint }}</span>
+              </span>
+            </label>
+          }
+        </div>
+
+        <div class="checkout-fields">
+          <label class="field">
+            <span>
+              Phone number
+              @if (form.controls.fulfillment.value === 'delivery') {
+                <em>(required)</em>
+              } @else {
+                <em>(optional)</em>
+              }
+            </span>
+            <input
+              type="tel"
+              formControlName="contactPhone"
+              placeholder="+1 555 010 2030"
+              autocomplete="tel"
+            />
+            @if (form.controls.contactPhone.touched && form.controls.contactPhone.invalid) {
+              <small class="field-error">
+                @if (form.controls.contactPhone.hasError('required')) {
+                  Enter a phone number so we can reach you about your delivery.
+                } @else {
+                  Enter a valid phone number.
+                }
+              </small>
+            }
+          </label>
+
+          @if (form.controls.fulfillment.value === 'delivery') {
+            <label class="field full">
+              <span>Street address</span>
+              <input
+                type="text"
+                formControlName="line1"
+                placeholder="12 Rose Lane"
+                autocomplete="address-line1"
+              />
+              @if (form.controls.line1.touched && form.controls.line1.invalid) {
+                <small class="field-error">Street address is required.</small>
+              }
+            </label>
+
+            <label class="field full">
+              <span>Apartment, suite, etc. <em>(optional)</em></span>
+              <input type="text" formControlName="line2" autocomplete="address-line2" />
+            </label>
+
+            <label class="field">
+              <span>City</span>
+              <input type="text" formControlName="city" autocomplete="address-level2" />
+              @if (form.controls.city.touched && form.controls.city.invalid) {
+                <small class="field-error">City is required.</small>
+              }
+            </label>
+
+            <label class="field">
+              <span>State / region <em>(optional)</em></span>
+              <input type="text" formControlName="state" autocomplete="address-level1" />
+            </label>
+
+            <label class="field">
+              <span>Postal code</span>
+              <input type="text" formControlName="postalCode" autocomplete="postal-code" />
+              @if (form.controls.postalCode.touched && form.controls.postalCode.invalid) {
+                <small class="field-error">Postal code is required.</small>
+              }
+            </label>
+
+            <label class="field full">
+              <span>Delivery instructions <em>(optional)</em></span>
+              <textarea
+                rows="2"
+                formControlName="instructions"
+                placeholder="Gate code, landmark, or where to leave the box…"
+              ></textarea>
+            </label>
+          }
+
+          @if (form.controls.fulfillment.value === 'dineIn') {
+            <label class="field">
+              <span>Table number <em>(optional)</em></span>
+              <input type="text" formControlName="tableNumber" placeholder="e.g. 7" />
+            </label>
+          }
+
+          <label class="field full">
+            <span>Order notes <em>(optional)</em></span>
+            <textarea
+              rows="2"
+              formControlName="notes"
+              placeholder="Allergies, gift message, or anything we should know…"
+            ></textarea>
+          </label>
+        </div>
+
+        <div class="cart-summary">
+          <div class="total">
+            <h3>Total: ${{ totalPrice.toFixed(2) }}</h3>
+            <p class="pay-note">
+              @switch (form.controls.fulfillment.value) {
+                @case ('delivery') { Pay on delivery — cash or card. }
+                @case ('dineIn') { Pay at the counter when you're done. }
+                @default { Pay at pickup — no online payment needed. }
+              }
+            </p>
+          </div>
+          <div class="cart-actions">
+            <button type="button" class="clear-cart-btn" (click)="clearCart()">Clear Cart</button>
+            <button type="submit" class="checkout-btn" [disabled]="submitting()">
+              {{ submitting() ? 'Placing order…' : 'Place Order' }}
+            </button>
+          </div>
+          <button type="button" class="continue-shopping-btn" (click)="continueShopping()">
+            Continue Shopping
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+</div>

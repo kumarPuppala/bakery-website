@@ -1,0 +1,91 @@
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" routerLink="/home" (click)="closeMenu()">
+      <span class="brand-mark" aria-hidden="true">🥐</span>
+      <span class="brand-text">
+        <strong>Our Bakery</strong>
+        <small>Freshly baked daily</small>
+      </span>
+    </a>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      [class.open]="menuOpen()"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="site-nav"
+      aria-label="Toggle navigation"
+      (click)="toggleMenu()"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <nav id="site-nav" class="site-nav" [class.open]="menuOpen()" aria-label="Main navigation">
+      <a routerLink="/home" routerLinkActive="active" (click)="closeMenu()">Home</a>
+      <a routerLink="/menu" routerLinkActive="active" (click)="closeMenu()">Menu</a>
+      <a routerLink="/about" routerLinkActive="active" (click)="closeMenu()">About</a>
+      <a routerLink="/contact" routerLinkActive="active" (click)="closeMenu()">Contact</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="cart-link" routerLink="/cart" routerLinkActive="active" aria-label="Shopping cart" (click)="closeMenu()">
+        <span aria-hidden="true">🛒</span>
+        @if (cartCount() > 0) {
+          <span class="cart-badge">{{ cartCount() }}</span>
+        }
+      </a>
+
+      @if (currentUser(); as user) {
+        <span class="user-chip">
+          {{ user.name }}
+          @if (isAdmin()) {
+            <span class="role-badge">Admin</span>
+          }
+        </span>
+        <a class="auth-action account-link" routerLink="/account" (click)="closeMenu()">My Account</a>
+        @if (isAdmin()) {
+          <a class="auth-action admin-link" routerLink="/admin" (click)="closeMenu()">Admin</a>
+        }
+        <button type="button" class="auth-action logout" (click)="logout()">Logout</button>
+      } @else {
+        <a class="auth-action" routerLink="/login" (click)="closeMenu()">Sign In</a>
+        <a class="auth-action register" routerLink="/register" (click)="closeMenu()">Register</a>
+      }
+    </div>
+  </div>
+</header>
+
+<main>
+  <router-outlet></router-outlet>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-mark" aria-hidden="true">🥐</span>
+      <strong>Our Bakery</strong>
+      <p>Small-batch breads, pastries, cakes, and cookies — baked fresh every morning.</p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <a routerLink="/menu">Menu</a>
+      <a routerLink="/about">Our story</a>
+      <a routerLink="/contact">Contact</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>Visit us</h4>
+      <p>123 Bakery Street<br />City, State 12345</p>
+      <p>Mon–Fri 7am–6pm<br />Sat–Sun 8am–4pm</p>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>&copy; 2026 Our Bakery. All rights reserved.</p>
+  </div>
+</footer>
+
+<app-toasts></app-toasts>

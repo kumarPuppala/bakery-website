@@ -1,0 +1,125 @@
+.auth-page {
+  display: grid;
+  place-items: center;
+  padding: 2.5rem 1rem;
+}
+
+.auth-card {
+  width: min(430px, 100%);
+  padding: 2.25rem 2rem;
+  background: #fffdfb;
+  border: 1px solid #f0ddcf;
+  border-radius: 18px;
+  box-shadow: 0 18px 44px rgba(90, 58, 30, 0.14);
+  text-align: center;
+}
+
+.auth-emoji {
+  display: inline-grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: #ffe8ea;
+  font-size: 1.6rem;
+}
+
+h1 {
+  margin: 0.9rem 0 0.25rem;
+  color: #8b4513;
+  font-size: 1.7rem;
+}
+
+.subtitle {
+  margin: 0 0 1.5rem;
+  color: #7a6250;
+}
+
+form {
+  text-align: left;
+}
+
+.field {
+  margin-bottom: 1rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+  color: #5a4030;
+  font-size: 0.92rem;
+}
+
+input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.72rem 0.85rem;
+  border: 1px solid #e3cdbc;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 1rem;
+  color: #3d2c20;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input:focus {
+  outline: none;
+  border-color: #c98a4b;
+  box-shadow: 0 0 0 3px rgba(201, 138, 75, 0.18);
+}
+
+input.ng-invalid.ng-touched {
+  border-color: #d1655e;
+}
+
+.field-error {
+  margin: 0.35rem 0 0;
+  color: #b3261e;
+  font-size: 0.85rem;
+}
+
+.form-error {
+  margin-bottom: 1rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 9px;
+  background: #fdeaea;
+  border: 1px solid #f2c4c0;
+  color: #a3241c;
+  font-size: 0.9rem;
+}
+
+.submit-btn {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.85rem 1rem;
+  border: none;
+  border-radius: 999px;
+  background: #8b4513;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.submit-btn:hover:not(:disabled) {
+  background: #a0522d;
+  transform: translateY(-1px);
+}
+
+.submit-btn:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.switch-auth {
+  margin: 1.35rem 0 0;
+  color: #7a6250;
+  font-size: 0.93rem;
+}
+
+.switch-auth a {
+  color: #8b4513;
+  font-weight: 600;
+}

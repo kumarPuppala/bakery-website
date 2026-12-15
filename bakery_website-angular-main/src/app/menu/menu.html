@@ -1,0 +1,133 @@
+<section class="menu-page">
+  <header class="menu-header">
+    <span class="eyebrow">Fresh from the oven</span>
+    <h1>Our menu</h1>
+    <p>Everything is baked in small batches — when it's gone, it's gone.</p>
+  </header>
+
+  @if (toastMessage(); as message) {
+    <div class="cart-toast" role="status" aria-live="polite">
+      <div class="toast-copy">
+        <strong>Added to cart</strong>
+        <p>{{ message }}</p>
+      </div>
+      <button type="button" class="toast-close" (click)="dismissToast()" aria-label="Close notification">×</button>
+    </div>
+  }
+
+  <div class="menu-toolbar">
+    <label class="search-field">
+      <span aria-hidden="true">🔍</span>
+      <input
+        type="search"
+        [value]="searchTerm()"
+        (input)="onSearch($event)"
+        placeholder="Search pastries, breads, cakes…"
+        aria-label="Search the menu"
+      />
+    </label>
+
+    <label class="sort-field">
+      <span>Sort</span>
+      <select [value]="sortBy()" (change)="onSort($event)">
+        <option value="featured">Featured</option>
+        <option value="price-asc">Price: low to high</option>
+        <option value="price-desc">Price: high to low</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="category-chips" role="group" aria-label="Filter by category">
+    @for (category of categories(); track category) {
+      <button
+        type="button"
+        [class.active]="selectedCategory() === category"
+        (click)="selectCategory(category)"
+      >
+        {{ category }}
+      </button>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="error" role="status">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="menu-grid" aria-label="Loading menu">
+      @for (placeholder of [1, 2, 3, 4, 5, 6, 7, 8]; track placeholder) {
+        <div class="skeleton-card">
+          <div class="skeleton-image"></div>
+          <div class="skeleton-line wide"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line short"></div>
+        </div>
+      }
+    </div>
+  } @else if (visibleItems().length === 0) {
+    <div class="empty-state">
+      <span class="empty-emoji" aria-hidden="true">🍽️</span>
+      <h2>No treats match that search</h2>
+      <p>Try a different keyword or category — or clear the filters.</p>
+      <button type="button" class="clear-btn" (click)="clearFilters()">Clear filters</button>
+    </div>
+  } @else {
+    <div class="menu-grid">
+      @for (item of visibleItems(); track item.id) {
+        <article class="menu-item">
+          <div class="item-media">
+            <button
+              type="button"
+              class="image-button"
+              (click)="openDetails(item)"
+              [attr.aria-label]="'View details for ' + item.name"
+            >
+              <img [src]="item.image || fallbackImage" [alt]="item.name" loading="lazy" />
+            </button>
+            <span class="category-pill">{{ item.category || 'Other' }}</span>
+          </div>
+
+          <div class="item-body">
+            <div class="item-heading">
+              <h3>{{ item.name }}</h3>
+              <span class="price">{{ item.price | currency }}</span>
+            </div>
+            <p class="item-description">{{ item.description }}</p>
+            <div class="item-buttons">
+              <button type="button" class="buy-btn" (click)="buyNow(item)">Buy now</button>
+              <button type="button" class="cart-btn" (click)="addToCart(item)">Add to cart</button>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  @if (selectedItem(); as item) {
+    <div class="modal-backdrop" (click)="closeDetails()">
+      <article
+        class="item-modal"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="item.name"
+        (click)="$event.stopPropagation()"
+      >
+        <button type="button" class="modal-close" (click)="closeDetails()" aria-label="Close details">×</button>
+        <img class="modal-image" [src]="item.image || fallbackImage" [alt]="item.name" />
+        <div class="modal-body">
+          <span class="category-pill">{{ item.category || 'Other' }}</span>
+          <h2>{{ item.name }}</h2>
+          <p>{{ item.description }}</p>
+          <div class="modal-footer">
+            <span class="price">{{ item.price | currency }}</span>
+            <div class="item-buttons">
+              <button type="button" class="buy-btn" (click)="buyNow(item)">Buy now</button>
+              <button type="button" class="cart-btn" (click)="addToCart(item)">Add to cart</button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  }
+</section>

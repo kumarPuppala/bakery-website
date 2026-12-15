@@ -1,0 +1,49 @@
+<section class="auth-page">
+  <div class="auth-card">
+    <span class="auth-emoji" aria-hidden="true">🥐</span>
+    <h1>Welcome back</h1>
+    <p class="subtitle">Sign in to place orders and keep track of them.</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @if (serverError()) {
+        <div class="form-error" role="alert">{{ serverError() }}</div>
+      }
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          placeholder="you@example.com"
+        />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <p class="field-error">Enter a valid email address.</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          placeholder="Your password"
+        />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <p class="field-error">Password must be at least 8 characters.</p>
+        }
+      </div>
+
+      <button type="submit" class="submit-btn" [disabled]="loading()">
+        {{ loading() ? 'Signing in…' : 'Sign In' }}
+      </button>
+    </form>
+
+    <p class="switch-auth">
+      New to the bakery? <a routerLink="/register">Create an account</a>
+    </p>
+  </div>
+</section>

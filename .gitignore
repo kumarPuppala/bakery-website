@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build output
+dist/
+**/dist/
+.angular/
+**/.angular/
+
+# Environment / secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Test artifacts
+coverage/
+**/coverage/
+e2e-*.html
+
+# Local script containing real Atlas credentials — never commit
+mongodb_test.js

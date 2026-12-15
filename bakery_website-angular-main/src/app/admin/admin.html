@@ -1,0 +1,264 @@
+<section class="admin">
+  <header class="admin-header">
+    <div>
+      <h1>Admin Dashboard</h1>
+      <p>Manage orders and keep the menu fresh.</p>
+    </div>
+  </header>
+
+  <div class="stats-grid">
+    <article class="stat-card">
+      <span class="stat-label">Orders today</span>
+      <strong class="stat-value">{{ ordersToday() }}</strong>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">Revenue today</span>
+      <strong class="stat-value">{{ revenueToday() | currency }}</strong>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">Pending orders</span>
+      <strong class="stat-value">{{ pendingOrders() }}</strong>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">Menu items</span>
+      <strong class="stat-value">{{ menuItems().length }}</strong>
+    </article>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button
+      type="button"
+      role="tab"
+      [class.active]="tab() === 'orders'"
+      [attr.aria-selected]="tab() === 'orders'"
+      (click)="tab.set('orders')"
+    >
+      Orders
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [class.active]="tab() === 'menu'"
+      [attr.aria-selected]="tab() === 'menu'"
+      (click)="tab.set('menu')"
+    >
+      Menu
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [class.active]="tab() === 'messages'"
+      [attr.aria-selected]="tab() === 'messages'"
+      (click)="tab.set('messages')"
+    >
+      Messages
+      @if (messages().length > 0) {
+        <span class="tab-count">{{ messages().length }}</span>
+      }
+    </button>
+  </div>
+
+  @if (tab() === 'orders') {
+    <section class="panel">
+      <div class="toolbar">
+        <h2>Orders</h2>
+        <label class="filter">
+          Status
+          <select [value]="statusFilter()" (change)="setStatusFilter($event)">
+            <option value="all">All</option>
+            @for (status of statusOptions; track status) {
+              <option [value]="status">{{ statusLabels[status] }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      @if (loadingOrders()) {
+        <div class="state">Loading orders…</div>
+      } @else if (filteredOrders().length === 0) {
+        <div class="state">No orders match this filter yet.</div>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Fulfilment</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (order of filteredOrders(); track order._id) {
+                <tr>
+                  <td class="mono">#{{ orderNumber(order._id) }}</td>
+                  <td class="muted">{{ formatDate(order.date) }}</td>
+                  <td>{{ order.userName }}</td>
+                  <td class="fulfillment-cell">
+                    <span class="fulfillment-method">{{ fulfillmentLabel(order) }}</span>
+                    @if (fulfillmentDetail(order)) {
+                      <span class="fulfillment-detail">{{ fulfillmentDetail(order) }}</span>
+                    }
+                    @if (fulfillmentPhone(order)) {
+                      <span class="fulfillment-detail">{{ fulfillmentPhone(order) }}</span>
+                    }
+                  </td>
+                  <td>{{ order.items.length }}</td>
+                  <td class="amount">{{ order.total | currency }}</td>
+                  <td>
+                    <select
+                      class="status-select"
+                      [value]="order.status"
+                      [disabled]="savingStatusId() === order._id"
+                      (change)="updateStatus(order, $any($event.target).value)"
+                    >
+                      @for (status of statusOptions; track status) {
+                        <option [value]="status">{{ statusLabels[status] }}</option>
+                      }
+                    </select>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  } @else if (tab() === 'menu') {
+    <section class="panel">
+      <div class="toolbar">
+        <h2>Menu</h2>
+        <button type="button" class="primary-btn" (click)="startCreate()">+ Add item</button>
+      </div>
+
+      @if (showForm()) {
+        <form class="item-form" [formGroup]="form" (ngSubmit)="submitItem()">
+          <h3>{{ editingId() !== null ? 'Edit item' : 'New menu item' }}</h3>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="item-name">Name</label>
+              <input id="item-name" type="text" formControlName="name" />
+              @if (form.controls.name.touched && form.controls.name.invalid) {
+                <p class="field-error">Name is required.</p>
+              }
+            </div>
+
+            <div class="field">
+              <label for="item-price">Price</label>
+              <input id="item-price" type="number" step="0.01" min="0.01" formControlName="price" />
+              @if (form.controls.price.touched && form.controls.price.invalid) {
+                <p class="field-error">Enter a price above 0.</p>
+              }
+            </div>
+
+            <div class="field">
+              <label for="item-category">Category</label>
+              <select id="item-category" formControlName="category">
+                @for (category of categoryOptions; track category) {
+                  <option [value]="category">{{ category }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="field full">
+              <label for="item-description">Description</label>
+              <textarea id="item-description" rows="2" formControlName="description"></textarea>
+              @if (form.controls.description.touched && form.controls.description.invalid) {
+                <p class="field-error">Description needs at least 5 characters.</p>
+              }
+            </div>
+
+            <div class="field full">
+              <label for="item-image">Image URL</label>
+              <input id="item-image" type="url" formControlName="image" placeholder="https://…" />
+              @if (form.controls.image.value) {
+                <img class="image-preview" [src]="form.controls.image.value" alt="Item preview" />
+              }
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-btn" [disabled]="savingItem()">
+              {{ savingItem() ? 'Saving…' : 'Save item' }}
+            </button>
+            <button type="button" class="ghost-btn" (click)="cancelForm()">Cancel</button>
+          </div>
+        </form>
+      }
+
+      @if (loadingMenu()) {
+        <div class="state">Loading menu…</div>
+      } @else if (menuItems().length === 0) {
+        <div class="state">The menu is empty. Add your first item.</div>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th></th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of menuItems(); track item.id) {
+                <tr>
+                  <td>
+                    <img
+                      class="thumb"
+                      [src]="item.image || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=80&h=80&fit=crop'"
+                      [alt]="item.name"
+                    />
+                  </td>
+                  <td><strong>{{ item.name }}</strong></td>
+                  <td class="desc muted">{{ item.description }}</td>
+                  <td class="muted">{{ item.category || '—' }}</td>
+                  <td class="amount">{{ item.price | currency }}</td>
+                  <td class="row-actions">
+                    <button type="button" class="ghost-btn" (click)="startEdit(item)">Edit</button>
+                    <button type="button" class="danger-btn" (click)="deleteItem(item)">Delete</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  } @else {
+    <section class="panel">
+      <div class="toolbar">
+        <h2>Messages</h2>
+        <span class="muted">{{ messages().length }} received</span>
+      </div>
+
+      @if (loadingMessages()) {
+        <div class="state">Loading messages…</div>
+      } @else if (messages().length === 0) {
+        <div class="state">No messages yet. They will appear here when customers write in.</div>
+      } @else {
+        <div class="message-list">
+          @for (message of messages(); track message._id) {
+            <article class="message-card">
+              <header class="message-head">
+                <div>
+                  <strong>{{ message.subject || 'General enquiry' }}</strong>
+                  <span class="muted">{{ formatDate(message.createdAt) }}</span>
+                </div>
+                <span class="message-from">{{ message.name }} · {{ message.email }}</span>
+              </header>
+              <p>{{ message.message }}</p>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
+</section>

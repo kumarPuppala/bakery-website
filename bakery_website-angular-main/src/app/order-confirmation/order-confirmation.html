@@ -1,0 +1,69 @@
+<section class="confirmation">
+  @if (loading()) {
+    <div class="state-box">Loading your order…</div>
+  } @else if (error()) {
+    <div class="state-box error" role="alert">
+      <p>{{ error() }}</p>
+      <a routerLink="/menu" class="btn primary">Back to menu</a>
+    </div>
+  } @else if (order(); as ord) {
+    <div class="success-icon" aria-hidden="true">✓</div>
+    <h1>Order confirmed!</h1>
+    <p class="lede">
+      Thank you, {{ ord.userName }}. We're getting your treats ready.
+    </p>
+
+    <article class="receipt">
+      <header class="receipt-header">
+        <div>
+          <strong class="order-number">Order #{{ orderNumber() }}</strong>
+          <span class="order-date">{{ formatDate() }}</span>
+        </div>
+        <span [class]="'status status-' + ord.status">{{ statusLabel() }}</span>
+      </header>
+
+      <ul class="receipt-items">
+        @for (item of ord.items; track item.id) {
+          <li>
+            <span>{{ item.qty }} × {{ item.name }}</span>
+            <span>{{ item.price * item.qty | currency }}</span>
+          </li>
+        }
+      </ul>
+
+      <div class="fulfillment-box">
+        <span class="fulfillment-label">Fulfilment</span>
+        <div class="fulfillment-copy">
+          <strong>{{ fulfillmentTitle() }}</strong>
+          @if (fulfillmentDetail()) {
+            <span>{{ fulfillmentDetail() }}</span>
+          }
+          @if (ord.contactPhone) {
+            <span>Phone: {{ ord.contactPhone }}</span>
+          }
+          @if (ord.address?.instructions) {
+            <span>Delivery instructions: {{ ord.address?.instructions }}</span>
+          }
+          @if (ord.notes) {
+            <span>Order notes: {{ ord.notes }}</span>
+          }
+        </div>
+      </div>
+
+      <footer class="receipt-footer">
+        <span>{{ paymentLabel() }}</span>
+        <strong>{{ ord.total | currency }}</strong>
+      </footer>
+    </article>
+
+    <div class="pickup-note">
+      <span aria-hidden="true">{{ paymentIcon() }}</span>
+      <p>{{ paymentNote() }}</p>
+    </div>
+
+    <div class="actions">
+      <a routerLink="/account" class="btn primary">View my orders</a>
+      <a routerLink="/menu" class="btn secondary">Continue shopping</a>
+    </div>
+  }
+</section>
